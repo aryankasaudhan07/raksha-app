@@ -3,63 +3,97 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0B1F4D" />
+<meta name="theme-color" content="#F5F3EF" />
 <title>Raksha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <h1>RAKSHA</h1>
-    <div class="tag">Help, even when you can't ask for it.</div>
-  </header>
-
-  <nav id="tabs">
-    <button data-screen="home" class="active">Home</button>
-    <button data-screen="contacts">Contacts</button>
-    <button data-screen="journey">Journey</button>
-    <button data-screen="child">Child</button>
-    <button data-screen="fakecall">Fake Call</button>
-    <button data-screen="decoy">Decoy</button>
-    <button data-screen="help">Help</button>
-  </nav>
+  <!-- top app bar -->
+  <div class="appbar">
+    <div class="mark"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <div class="hi"><div class="s">Stay safe,</div><div class="n">Raksha</div></div>
+    <div class="bell"><svg class="ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+  </div>
 
   <main>
-    <!-- ============ HOME / SOS ============ -->
+    <!-- ============ HOME ============ -->
     <section id="home" class="screen">
-      <div class="chip" id="chip">📍 Getting location…</div>
-
-      <div id="idle" class="screen">
-        <div class="circle sos" id="sosBtn">SOS</div>
-        <p class="hint">Tap SOS to send an alert.<br/>You'll get 5 seconds to cancel.</p>
-        <button class="btn ghost" id="shakeToggle" style="max-width:300px;">Enable shake-to-SOS: OFF</button>
+      <div class="status ok">
+        <div class="badge-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div><div class="t">You're protected</div><div class="d">Press SOS anytime. Add trusted contacts for faster help.</div></div>
       </div>
 
-      <div id="countdown" class="screen hidden">
+      <div class="chip" id="chip">Getting location…</div>
+
+      <div id="idle" class="sosblock">
+        <div class="circle sos" id="sosBtn">SOS</div>
+        <p class="hint">Tap SOS to send an alert.<br/>You'll get 5 seconds to cancel.</p>
+        <button class="btn ghost" id="shakeToggle">Enable shake-to-SOS: OFF</button>
+      </div>
+
+      <div id="countdown" class="sosblock hidden">
         <div class="circle count" id="countNum">5</div>
         <button class="btn primary" id="cancelBtn">I'm safe — Cancel</button>
       </div>
 
-      <div id="sent" class="screen hidden">
+      <div id="sent" class="sosblock hidden">
         <div class="circle wait" id="sentCircle">…</div>
         <div id="waitMsg" class="hint"><b>Alert sent.</b><br/>Waiting for a guardian to respond…</div>
         <div id="claimBanner" class="banner hidden"></div>
-        <div class="full" style="max-width:360px;">
+        <div class="full">
           <button class="btn green" id="waBtn">Also send on WhatsApp</button>
           <button class="btn ghost" id="smsBtn">Also send by SMS</button>
           <button class="btn primary" id="evidenceBtn">Capture evidence (photo)</button>
         </div>
-        <div class="status" id="locShared"></div>
-        <div class="status" id="cloudStatus"></div>
-        <div class="status" id="evidenceStatus"></div>
+        <div class="statusline" id="locShared"></div>
+        <div class="statusline" id="cloudStatus"></div>
+        <div class="statusline" id="evidenceStatus"></div>
         <button class="btn ghost" id="resetBtn">Reset</button>
+      </div>
+
+      <h2>Quick actions</h2>
+      <div class="quick">
+        <div class="qa lav" data-screen="journey">
+          <div class="qic"><svg class="ic" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></div>
+          <div class="qt">Journey</div><div class="qd">Share your trip</div>
+          <svg class="ic arrow" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </div>
+        <div class="qa peach" data-screen="fakecall">
+          <div class="qic"><svg class="ic" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div class="qt">Fake call</div><div class="qd">Ring to step away</div>
+          <svg class="ic arrow" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </div>
+        <div class="qa sky" data-screen="contacts">
+          <div class="qic"><svg class="ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div class="qt">Contacts</div><div class="qd">Your circle</div>
+          <svg class="ic arrow" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </div>
+        <div class="qa mint" data-screen="child">
+          <div class="qic"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg></div>
+          <div class="qt">Child safety</div><div class="qd">For kids</div>
+          <svg class="ic arrow" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </div>
+        <div class="qa rose" data-screen="decoy">
+          <div class="qic"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+          <div class="qt">Decoy</div><div class="qd">Hide as calculator</div>
+          <svg class="ic arrow" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </div>
+        <div class="qa navy" data-screen="help">
+          <div class="qic"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="qt">Helplines</div><div class="qd">112 · 181 · 1098</div>
+          <svg class="ic arrow" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </div>
       </div>
     </section>
 
     <!-- ============ CONTACTS ============ -->
-    <section id="contacts" class="screen hidden full">
+    <section id="contacts" class="screen hidden">
       <h2>Trusted contacts</h2>
       <p class="small">These people are alerted when you press SOS. Saved on this device.</p>
-      <div id="contactList" class="full"></div>
+      <div id="contactList"></div>
       <div class="card">
         <label>Name</label>
         <input type="text" id="cName" placeholder="e.g. Mummy" />
@@ -69,92 +103,82 @@
       </div>
     </section>
 
-    <!-- ============ JOURNEY MODE ============ -->
-    <section id="journey" class="screen hidden full">
+    <!-- ============ JOURNEY ============ -->
+    <section id="journey" class="screen hidden">
       <h2>Journey mode</h2>
-      <div id="journeyIdle" class="screen full">
-        <p class="small">Start a journey (e.g. a cab ride or the walk home). If you don't check in "reached safely" in time, Raksha automatically alerts your contacts with your last location.</p>
+      <div id="journeyIdle">
+        <p class="small">Start a journey (a cab ride or the walk home). If you don't check in "reached safely" in time, Raksha alerts your contacts with your last location.</p>
         <label>Check in within</label>
-        <div class="row">
-          <button class="btn ghost jdur" data-m="15">15 min</button>
-          <button class="btn ghost jdur" data-m="30">30 min</button>
-          <button class="btn ghost jdur" data-m="60">60 min</button>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <button class="btn ghost jdur" data-m="15" style="margin-top:0">15 min</button>
+          <button class="btn ghost jdur" data-m="30" style="margin-top:0">30 min</button>
+          <button class="btn ghost jdur" data-m="60" style="margin-top:0">60 min</button>
         </div>
-        <p class="small" id="jdurSel">Selected: 30 min</p>
+        <p class="small" id="jdurSel" style="margin-top:10px">Selected: 30 min</p>
         <button class="btn primary" id="startJourney">Start journey</button>
       </div>
-      <div id="journeyActive" class="screen full hidden">
-        <div class="circle wait" id="journeyCountdown" style="font-size:40px; align-self:center;">--:--</div>
+      <div id="journeyActive" class="sosblock hidden">
+        <div class="circle wait" id="journeyCountdown" style="font-size:40px;">--:--</div>
         <p class="hint" id="journeyMsg"></p>
         <button class="btn green" id="reachedBtn">I've reached safely</button>
         <button class="btn ghost" id="cancelJourney">Cancel journey</button>
       </div>
     </section>
 
-    <!-- ============ CHILD SAFETY ============ -->
-    <section id="child" class="screen hidden full">
+    <!-- ============ CHILD ============ -->
+    <section id="child" class="screen hidden">
       <h2>Child safety</h2>
       <button class="btn danger" id="childSos">I need help</button>
       <button class="btn green" id="childSafe">Tell my adult I'm safe</button>
-
-      <h2 style="margin-top:22px">Body-safety tips</h2>
+      <h2>Body-safety tips</h2>
       <div class="card">Your body is yours. No one should touch you in a way that feels wrong.</div>
       <div class="card">If a touch feels confusing or scary, it is not okay — even from someone you know.</div>
       <div class="card">It's okay to say <b>NO</b> loudly and walk away.</div>
       <div class="card">Always tell a trusted adult. It is never your fault.</div>
-
-      <h2 style="margin-top:22px">If a child goes missing (golden hour)</h2>
+      <h2>If a child goes missing (golden hour)</h2>
       <p class="small">Save your child's details now. If they go missing, one tap alerts your contacts with the details and last location, and you can call Childline 1098.</p>
       <div class="card">
-        <label>Child's name</label>
-        <input type="text" id="childName" />
-        <label>Age</label>
-        <input type="text" id="childAge" />
-        <label>Details (clothes, features)</label>
-        <input type="text" id="childDetails" />
+        <label>Child's name</label><input type="text" id="childName" />
+        <label>Age</label><input type="text" id="childAge" />
+        <label>Details (clothes, features)</label><input type="text" id="childDetails" />
         <button class="btn primary" id="saveChild">Save details</button>
       </div>
       <button class="btn danger" id="reportMissing">Report missing now</button>
-      <a class="btn ghost" href="tel:1098" style="text-align:center;text-decoration:none;display:block;max-width:360px;">Call Childline 1098</a>
+      <a class="btn ghost" href="tel:1098">Call Childline 1098</a>
     </section>
 
     <!-- ============ FAKE CALL ============ -->
-    <section id="fakecall" class="screen hidden full">
+    <section id="fakecall" class="screen hidden">
       <h2>Fake call</h2>
-      <p class="small">Make your phone "ring" with a call, so you have a reason to step away, look busy, or show someone is tracking you.</p>
-      <div class="card">
-        <label>Caller name</label>
-        <input type="text" id="fcName" value="Papa" />
-      </div>
+      <p class="small">Make your phone "ring", so you have a reason to step away or look busy.</p>
+      <div class="card"><label>Caller name</label><input type="text" id="fcName" value="Papa" /></div>
       <button class="btn primary" id="fcNow">Call now</button>
       <button class="btn ghost" id="fc10">Call in 10 seconds</button>
-      <p class="small">Tip: "Call in 10 seconds" lets you put the phone away first, so the call looks real.</p>
+      <p class="small" style="margin-top:12px">Tip: "Call in 10 seconds" lets you put the phone away first, so the call looks real.</p>
     </section>
 
-    <!-- ============ DECOY CALCULATOR ============ -->
-    <section id="decoy" class="screen hidden full">
+    <!-- ============ DECOY ============ -->
+    <section id="decoy" class="screen hidden">
       <h2>Decoy calculator</h2>
-      <p class="small">Raksha can hide behind a normal-looking calculator. Open the calculator, type your secret code and press = to reveal Raksha. Anyone else just sees a calculator.</p>
+      <p class="small">Raksha can hide behind a normal-looking calculator. Open it, type your secret code and press = to reveal Raksha. Anyone else just sees a calculator.</p>
       <div class="card">
-        <label>Secret code — opens Raksha (digits)</label>
-        <input type="tel" id="decoyCode" value="7777" />
-        <label>Duress code — silently sends an SOS and stays a calculator (digits)</label>
-        <input type="tel" id="duressCode" value="9999" />
+        <label>Secret code — opens Raksha (digits)</label><input type="tel" id="decoyCode" value="7777" />
+        <label>Duress code — silently sends an SOS and stays a calculator (digits)</label><input type="tel" id="duressCode" value="9999" />
         <button class="btn primary" id="saveDecoy">Save codes</button>
       </div>
-      <a class="btn green" href="calculator.html" style="text-align:center;text-decoration:none;display:block;max-width:360px;">Open the decoy calculator</a>
+      <a class="btn green" href="calculator.html">Open the decoy calculator</a>
     </section>
 
-    <!-- ============ HELP / HELPLINES ============ -->
-    <section id="help" class="screen hidden full">
+    <!-- ============ HELP ============ -->
+    <section id="help" class="screen hidden">
       <h2>Helplines</h2>
-      <a class="btn danger" href="tel:112" style="text-align:center;text-decoration:none;display:block;">Call 112 — Emergency</a>
-      <a class="btn primary" href="tel:181" style="text-align:center;text-decoration:none;display:block;">Call 181 — Women's helpline</a>
-      <a class="btn primary" href="tel:1098" style="text-align:center;text-decoration:none;display:block;">Call 1098 — Child helpline</a>
-      <h2 style="margin-top:22px">Report cyber abuse</h2>
+      <a class="btn danger" href="tel:112">Call 112 — Emergency</a>
+      <a class="btn primary" href="tel:181">Call 181 — Women's helpline</a>
+      <a class="btn primary" href="tel:1098">Call 1098 — Child helpline</a>
+      <h2>Report cyber abuse</h2>
       <p class="small">Deepfakes, blackmail, stalking, morphed photos, sextortion.</p>
-      <a class="btn danger" href="tel:1930" style="text-align:center;text-decoration:none;display:block;">Call 1930 — Cyber-crime</a>
-      <a class="btn ghost" href="https://cybercrime.gov.in" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:block;">Report at cybercrime.gov.in</a>
+      <a class="btn danger" href="tel:1930">Call 1930 — Cyber-crime</a>
+      <a class="btn ghost" href="https://cybercrime.gov.in" target="_blank" rel="noopener">Report at cybercrime.gov.in</a>
     </section>
   </main>
 
@@ -162,7 +186,7 @@
   <video id="evVideo" autoplay playsinline class="hidden"></video>
   <canvas id="evCanvas" class="hidden"></canvas>
 
-  <!-- ============ FULL-SCREEN FAKE CALL OVERLAY ============ -->
+  <!-- full-screen fake call overlay -->
   <div id="callOverlay" class="hidden">
     <div class="who" id="callWho">Papa</div>
     <div class="sub" id="callSub">mobile — incoming call…</div>
@@ -175,6 +199,14 @@
       <button class="callbtn end" id="endBtn">✕</button>
     </div>
   </div>
+
+  <!-- bottom navigation -->
+  <nav class="bottomnav" id="nav">
+    <button data-screen="home" class="active"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
+    <button data-screen="journey"><svg class="ic" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Journey</button>
+    <button data-screen="child"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>Child</button>
+    <button data-screen="help"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Help</button>
+  </nav>
 
   <script type="module" src="app.js"></script>
 </body>

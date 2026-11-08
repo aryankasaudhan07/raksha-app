@@ -11,10 +11,12 @@ const show = (el, yes) => el.classList.toggle('hidden', !yes);
 const screens = ['home', 'contacts', 'journey', 'child', 'fakecall', 'decoy', 'help'];
 function openScreen(name){
   screens.forEach(s => show($(s), s === name));
-  document.querySelectorAll('#tabs button').forEach(b =>
+  document.querySelectorAll('#nav button').forEach(b =>
     b.classList.toggle('active', b.dataset.screen === name));
+  window.scrollTo(0, 0);
 }
-document.querySelectorAll('#tabs button').forEach(b =>
+// Both the bottom nav and the Home quick-action cards use data-screen.
+document.querySelectorAll('[data-screen]').forEach(b =>
   b.onclick = () => openScreen(b.dataset.screen));
 
 // ====================================================================
@@ -58,12 +60,12 @@ renderContacts();
 // ====================================================================
 let lastLat = null, lastLon = null;
 function fetchLocation(){
-  $('chip').textContent = "📍 Getting location…";
-  if (!navigator.geolocation){ $('chip').textContent = "📍 Location not supported"; return; }
+  $('chip').textContent = "Getting location…";
+  if (!navigator.geolocation){ $('chip').textContent = "Location not supported"; return; }
   navigator.geolocation.getCurrentPosition(
     (pos) => { lastLat = pos.coords.latitude; lastLon = pos.coords.longitude;
-               $('chip').textContent = `📍 ${lastLat.toFixed(5)}, ${lastLon.toFixed(5)}`; },
-    () => { $('chip').textContent = "📍 Location blocked — allow it in the browser"; },
+               $('chip').textContent = `Location ready · ${lastLat.toFixed(4)}, ${lastLon.toFixed(4)}`; },
+    () => { $('chip').textContent = "Location blocked — allow it in the browser"; },
     { enableHighAccuracy:true, timeout:10000 }
   );
 }
@@ -261,7 +263,7 @@ function startJourney(){
   if (navigator.geolocation){
     journeyWatch = navigator.geolocation.watchPosition(
       (p) => { lastLat = p.coords.latitude; lastLon = p.coords.longitude;
-               $('chip').textContent = `📍 ${lastLat.toFixed(5)}, ${lastLon.toFixed(5)}`; },
+               $('chip').textContent = `Location ready · ${lastLat.toFixed(4)}, ${lastLon.toFixed(4)}`; },
       () => {}, { enableHighAccuracy:true }
     );
   }
