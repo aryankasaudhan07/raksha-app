@@ -338,13 +338,24 @@ $('jdurSel').textContent = `Selected: ${selectedMins} min`;
 // SHAKE TO TRIGGER
 // ====================================================================
 let shakeOn = false, shakeHandler = null, lastShake = 0;
+let shakeHits = 0, lastHit = 0, lastMag = null;
+const JOLT = 20;        // how hard one back-and-forth must be (m/s^2 change)
+const NEEDED = 6;       // how many hard jolts in a row are required
+const WINDOW = 1400;    // they must happen within this rolling window (ms)
 function onMotion(e){
   const a = e.accelerationIncludingGravity; if (!a) return;
-  const magnitude = Math.sqrt((a.x||0)**2 + (a.y||0)**2 + (a.z||0)**2);
-  // a hard shake exceeds ~25 m/s^2; debounce so one shake = one trigger
-  if (magnitude > 28 && Date.now() - lastShake > 2000){
-    lastShake = Date.now();
-    openScreen('home'); startCountdown();
+  const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+  if (lastMag === null){ lastMag = mag; return; }
+  const delta = Math.abs(mag - lastMag);   // sudden change = a real jolt
+  lastMag = mag;
+  const now = Date.now();
+  if (delta > JOLT){
+    if (now - lastHit > WINDOW) shakeHits = 0;   // too slow -> start over
+    shakeHits++; lastHit = now;
+    if (shakeHits >= NEEDED && now - lastShake > 3000){
+      lastShake = now; shakeHits = 0;
+      openScreen('home'); startCountdown();      // vigorous shake confirmed
+    }
   }
 }
 async function toggleShake(){
