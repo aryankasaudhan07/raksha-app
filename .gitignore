@@ -15,3 +15,6 @@ node_modules/
 
 # logs
 *.log
+
+# large source image (kept locally, not in repo)
+Gemini_Generated_Image_*.png

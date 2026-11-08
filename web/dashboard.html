@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Raksha — Guardian Console</title>
+<link rel="icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -23,9 +24,9 @@
   /* sidebar */
   .side{ width:218px; flex:0 0 218px; background:#0F0F11; border-right:1px solid var(--border); padding:20px 14px; display:flex; flex-direction:column; }
   .brand{ display:flex; align-items:center; gap:11px; margin-bottom:26px; padding:0 4px; }
-  .brand .mark{ width:34px; height:34px; border-radius:9px; background:linear-gradient(145deg,#FF7A4D,#D84A22);
-                display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(255,106,61,.35); }
-  .brand .mark svg{ width:19px; height:19px; stroke:#fff; fill:none; stroke-width:2; }
+  .brand .mark{ width:36px; height:36px; border-radius:10px; background:#1C1D20; border:1px solid var(--border);
+                display:flex; align-items:center; justify-content:center; }
+  .brand .mark img{ width:28px; height:28px; object-fit:contain; }
   .brand .name{ font-size:16px; font-weight:800; letter-spacing:3px; line-height:1; }
   .brand .role{ font-size:9.5px; font-weight:600; color:var(--muted); letter-spacing:2px; margin-top:4px; }
   .nav{ display:flex; flex-direction:column; gap:3px; }
@@ -94,7 +95,7 @@
 <div class="app">
   <aside class="side">
     <div class="brand">
-      <div class="mark"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div class="mark"><img src="mark.png" alt="Raksha" /></div>
       <div><div class="name">RAKSHA</div><div class="role">GUARDIAN CONSOLE</div></div>
     </div>
     <nav class="nav">
