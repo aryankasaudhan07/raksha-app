@@ -104,7 +104,9 @@
         <span class="badge ${status}">${status}</span>
         <span class="time">${fmtTime(a.createdAt)}</span>
         <div class="coords">📍 ${lat?.toFixed ? lat.toFixed(5) : lat}, ${lon?.toFixed ? lon.toFixed(5) : lon}</div>
+        ${a.note ? `<div class="who">${a.note}</div>` : ''}
         ${a.claimedBy ? `<div class="who">Claimed by ${a.claimedBy}</div>` : ''}
+        ${a.evidencePhoto ? `<img src="${a.evidencePhoto}" style="width:100%;border-radius:8px;margin-top:8px;" />` : ''}
       `;
       if (status === 'OPEN') {
         const b = document.createElement('button'); b.className='claim'; b.textContent="I've got this";

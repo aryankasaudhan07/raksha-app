@@ -1,9 +1,7 @@
 // Raksha web app — main logic.
-import { db, storage } from "./firebase-config.js";
+import { db } from "./firebase-config.js";
 import { collection, addDoc, doc, updateDoc, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { ref as storageRef, uploadBytes, getDownloadURL }
-  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
 // ---------- tiny helpers ----------
 const $ = (id) => document.getElementById(id);
@@ -380,22 +378,22 @@ $('evidenceBtn').onclick = async () => {
   video.srcObject = stream;
   await new Promise(r => { video.onloadedmetadata = () => { video.play(); r(); }; });
   await new Promise(r => setTimeout(r, 600)); // let it focus
-  canvas.width = video.videoWidth || 640; canvas.height = video.videoHeight || 480;
+
+  // Downscale so the photo fits inside a Firestore document (free plan, no Storage needed).
+  const maxDim = 640;
+  const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+  const scale = Math.min(1, maxDim / Math.max(vw, vh));
+  canvas.width = Math.round(vw * scale); canvas.height = Math.round(vh * scale);
   canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
   stream.getTracks().forEach(t => t.stop());
 
-  $('evidenceStatus').textContent = 'Uploading evidence…';
-  canvas.toBlob(async (blob) => {
-    try {
-      const path = `evidence/${currentAlertId}/photo_${Date.now()}.jpg`;
-      const r = storageRef(storage, path);
-      await uploadBytes(r, blob);
-      const url = await getDownloadURL(r);
-      await updateDoc(doc(db, 'alerts', currentAlertId), { evidenceUrl: url });
-      $('evidenceStatus').textContent = 'Evidence attached ✓'; $('evidenceStatus').className = 'status ok';
-    } catch (e){
-      $('evidenceStatus').textContent = 'Upload failed (enable Firebase Storage): ' + e.message;
-      $('evidenceStatus').className = 'status muted';
-    }
-  }, 'image/jpeg', 0.8);
+  $('evidenceStatus').textContent = 'Saving evidence…';
+  try {
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.5);   // compressed JPEG as a data URL
+    if (dataUrl.length > 950000){ throw new Error('photo too large'); }
+    await updateDoc(doc(db, 'alerts', currentAlertId), { evidencePhoto: dataUrl, evidenceAt: serverTimestamp() });
+    $('evidenceStatus').textContent = 'Evidence attached ✓'; $('evidenceStatus').className = 'status ok';
+  } catch (e){
+    $('evidenceStatus').textContent = 'Could not save evidence: ' + e.message; $('evidenceStatus').className = 'status muted';
+  }
 };
