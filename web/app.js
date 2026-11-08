@@ -19,6 +19,26 @@ function openScreen(name){
 document.querySelectorAll('[data-screen]').forEach(b =>
   b.onclick = () => openScreen(b.dataset.screen));
 
+// ---------- install as an app (PWA) ----------
+let deferredPrompt = null;
+const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if (!installed && isIOS) show($('installCard'), true);   // iOS has no prompt -> show with instructions
+window.addEventListener('beforeinstallprompt', (e) => {   // Android/desktop Chrome
+  e.preventDefault(); deferredPrompt = e;
+  if (!installed) show($('installCard'), true);
+});
+$('installBtn').onclick = async () => {
+  if (deferredPrompt){
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null; show($('installCard'), false);
+  } else {
+    alert("To install:\n\niPhone (Safari): tap the Share button, then “Add to Home Screen”.\nAndroid (Chrome): open the ⋮ menu, then “Add to Home screen / Install app”.");
+  }
+};
+window.addEventListener('appinstalled', () => show($('installCard'), false));
+
 // ====================================================================
 // TRUSTED CONTACTS  (stored on this device in localStorage)
 // ====================================================================

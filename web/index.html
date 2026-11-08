@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#F5F3EF" />
+<meta name="theme-color" content="#1E9E63" />
 <title>Raksha</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Raksha" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -24,6 +29,14 @@
       <div class="status ok">
         <div class="badge-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
         <div><div class="t">You're protected</div><div class="d">Press SOS anytime. Add trusted contacts for faster help.</div></div>
+      </div>
+
+      <div class="card hidden" id="installCard" style="display:flex;align-items:center;gap:12px;background:var(--sky);box-shadow:none;">
+        <div class="badge-ic" style="background:#fff;color:var(--sky-ink);width:40px;height:40px;">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <div style="flex:1"><div style="font-weight:800;color:var(--sky-ink)">Install Raksha</div><div class="small">Add it to your home screen</div></div>
+        <button class="btn primary" id="installBtn" style="width:auto;margin:0;padding:10px 16px;">Install</button>
       </div>
 
       <div class="chip" id="chip">Getting location…</div>
@@ -208,6 +221,11 @@
     <button data-screen="help"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Help</button>
   </nav>
 
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
