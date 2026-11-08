@@ -120,16 +120,16 @@ async function sendAlert(type = "sos", note = ""){
   $('sentCircle').className = 'circle wait'; $('sentCircle').textContent = '…';
   show($('waitMsg'), true); show($('claimBanner'), false);
   $('locShared').textContent = lastLat != null ? `Location shared: ${lastLat.toFixed(5)}, ${lastLon.toFixed(5)}` : "Location unavailable";
-  $('cloudStatus').textContent = "Sending to the cloud…"; $('cloudStatus').className = "status muted";
+  $('cloudStatus').textContent = "Sending to the cloud…"; $('cloudStatus').className = "statusline";
   showHome('sent');
   try {
     const id = await createAlert({ type, note });
     currentAlertId = id;
     $('evidenceStatus').textContent = '';
-    $('cloudStatus').textContent = "Saved to the cloud ✓"; $('cloudStatus').className = "status ok";
+    $('cloudStatus').textContent = "Saved to the cloud"; $('cloudStatus').className = "statusline good";
     listenForClaim(id);
   } catch (e) {
-    $('cloudStatus').textContent = "Could not reach the cloud ✗ (" + e.message + ")"; $('cloudStatus').className = "status muted";
+    $('cloudStatus').textContent = "Could not reach the cloud ✗ (" + e.message + ")"; $('cloudStatus').className = "statusline";
   }
 }
 
@@ -372,7 +372,7 @@ $('shakeToggle').onclick = toggleShake;
 $('evidenceBtn').onclick = async () => {
   if (!currentAlertId){ $('evidenceStatus').textContent = 'Send an alert first.'; return; }
   const video = $('evVideo'), canvas = $('evCanvas');
-  $('evidenceStatus').textContent = 'Opening camera…'; $('evidenceStatus').className = 'status muted';
+  $('evidenceStatus').textContent = 'Opening camera…'; $('evidenceStatus').className = 'statusline';
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
@@ -394,8 +394,8 @@ $('evidenceBtn').onclick = async () => {
     const dataUrl = canvas.toDataURL('image/jpeg', 0.5);   // compressed JPEG as a data URL
     if (dataUrl.length > 950000){ throw new Error('photo too large'); }
     await updateDoc(doc(db, 'alerts', currentAlertId), { evidencePhoto: dataUrl, evidenceAt: serverTimestamp() });
-    $('evidenceStatus').textContent = 'Evidence attached ✓'; $('evidenceStatus').className = 'status ok';
+    $('evidenceStatus').textContent = 'Evidence attached ✓'; $('evidenceStatus').className = 'statusline good';
   } catch (e){
-    $('evidenceStatus').textContent = 'Could not save evidence: ' + e.message; $('evidenceStatus').className = 'status muted';
+    $('evidenceStatus').textContent = 'Could not save evidence: ' + e.message; $('evidenceStatus').className = 'statusline';
   }
 };
