@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Android / Gradle build artifacts (not needed in the repo)
+Raksha/.gradle/
+Raksha/build/
+Raksha/app/build/
+Raksha/.kotlin/
+Raksha/local.properties
+Raksha/.idea/
+*.iml
+
+# Node
+node_modules/
+
+# logs
+*.log

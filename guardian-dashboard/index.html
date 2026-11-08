@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Raksha — Guardian Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{ --navy:#0B1F4D; --saffron:#D9661A; --green:#138808; --red:#D32F2F; --ice:#EAF0F6; --grey:#5A6472; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--navy); background:#F4F7FC; }
+  header{ background:var(--navy); color:#fff; padding:14px 20px; display:flex; align-items:center; gap:12px; }
+  header h1{ font-size:18px; margin:0; } header .sub{ color:#C9D6EC; font-size:12px; }
+  .shield{ width:26px;height:26px;background:var(--saffron);border-radius:6px;display:inline-block; }
+  .wrap{ display:flex; height:calc(100vh - 54px); }
+  #map{ flex:1; }
+  .side{ width:380px; overflow-y:auto; padding:14px; background:#fff; border-left:1px solid #E2E8F0; }
+  .count{ font-size:13px; color:var(--grey); margin:0 0 10px; }
+  .card{ border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px; cursor:pointer; box-shadow:0 1px 3px rgba(11,31,77,.06); }
+  .card:hover{ border-color:#C9D6EC; }
+  .badge{ display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; font-weight:700; color:#fff; }
+  .OPEN{ background:var(--red); } .CLAIMED{ background:var(--saffron); } .RESOLVED{ background:var(--green); }
+  .time{ font-size:12px; color:var(--grey); float:right; }
+  .coords{ font-size:13px; margin:8px 0; color:var(--navy); }
+  .who{ font-size:12px; color:var(--grey); margin:4px 0; }
+  button{ font:inherit; border:0; border-radius:10px; padding:9px 12px; font-weight:700; cursor:pointer; }
+  .claim{ background:var(--green); color:#fff; width:100%; }
+  .resolve{ background:var(--ice); color:var(--navy); width:100%; margin-top:6px; }
+  .empty{ color:var(--grey); font-size:14px; text-align:center; margin-top:40px; }
+  .err{ background:#FDECEA; color:#B3261E; padding:10px; border-radius:8px; font-size:13px; margin-bottom:10px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="shield"></span>
+  <div><h1>RAKSHA — Guardian Dashboard</h1><div class="sub">Live alerts · tap “I've got this” to respond</div></div>
+</header>
+<div class="wrap">
+  <div id="map"></div>
+  <div class="side">
+    <p class="count" id="count">Connecting…</p>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ======================================================================
+  // PASTE YOUR FIREBASE WEB CONFIG HERE (from Firebase console → Project
+  // settings → Your apps → Web app). Replace the whole object below.
+  // ======================================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyB1Hwb5mxokygncbdn3e83wgC2kgT5uMv4",
+    authDomain: "raksha-cb15f.firebaseapp.com",
+    projectId: "raksha-cb15f",
+    storageBucket: "raksha-cb15f.firebasestorage.app",
+    messagingSenderId: "180502804817",
+    appId: "1:180502804817:web:c39a6e27d496533e633b70",
+    measurementId: "G-E8X3K1T7MC"
+  };
+  // ======================================================================
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  // Map (free OpenStreetMap, no API key needed), centered on Delhi.
+  const map = L.map('map').setView([28.6139, 77.2090], 11);
+  // Esri World Street Map — free, no API key, reliable. Note the {z}/{y}/{x} order.
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    { attribution:'Tiles © Esri', maxZoom:19 }).addTo(map);
+  const markers = {};   // alertId -> Leaflet marker
+
+  const listEl = document.getElementById('list');
+  const countEl = document.getElementById('count');
+
+  function fmtTime(ts){
+    if(!ts) return '…';
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  }
+
+  // Listen to ALL alerts, newest first, and re-render whenever anything changes.
+  const q = query(collection(db, 'alerts'), orderBy('createdAt', 'desc'));
+  onSnapshot(q, (snap) => {
+    listEl.innerHTML = '';
+    const open = snap.docs.filter(d => (d.data().status||'OPEN') !== 'RESOLVED').length;
+    countEl.textContent = `${snap.size} alert(s) · ${open} active`;
+    if (snap.empty) { listEl.innerHTML = '<p class="empty">No alerts yet. Press SOS in the app.</p>'; }
+
+    snap.forEach((docSnap) => {
+      const a = docSnap.data();
+      const id = docSnap.id;
+      const status = a.status || 'OPEN';
+      const lat = a.lat, lon = a.lon;
+
+      // card
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <span class="badge ${status}">${status}</span>
+        <span class="time">${fmtTime(a.createdAt)}</span>
+        <div class="coords">📍 ${lat?.toFixed ? lat.toFixed(5) : lat}, ${lon?.toFixed ? lon.toFixed(5) : lon}</div>
+        ${a.claimedBy ? `<div class="who">Claimed by ${a.claimedBy}</div>` : ''}
+      `;
+      if (status === 'OPEN') {
+        const b = document.createElement('button'); b.className='claim'; b.textContent="I've got this";
+        b.onclick = (e)=>{ e.stopPropagation(); updateDoc(doc(db,'alerts',id),
+          { status:'CLAIMED', claimedBy:'Guardian (web)', claimedAt: serverTimestamp() }); };
+        card.appendChild(b);
+      } else if (status === 'CLAIMED') {
+        const b = document.createElement('button'); b.className='resolve'; b.textContent="Mark resolved";
+        b.onclick = (e)=>{ e.stopPropagation(); updateDoc(doc(db,'alerts',id),
+          { status:'RESOLVED', resolvedAt: serverTimestamp() }); };
+        card.appendChild(b);
+      }
+      if (lat!=null && lon!=null) card.onclick = ()=> map.setView([lat,lon], 15);
+      listEl.appendChild(card);
+
+      // marker
+      if (lat!=null && lon!=null) {
+        const color = status==='OPEN' ? '#D32F2F' : status==='CLAIMED' ? '#D9661A' : '#138808';
+        if (markers[id]) map.removeLayer(markers[id]);
+        markers[id] = L.circleMarker([lat,lon], { radius:10, color:'#fff', weight:2, fillColor:color, fillOpacity:1 })
+          .addTo(map).bindPopup(`<b>${status}</b><br>${fmtTime(a.createdAt)}`);
+      }
+    });
+  }, (err) => {
+    countEl.innerHTML = `<div class="err">Could not connect: ${err.message}</div>`;
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0B1F4D" />
+<title>Raksha</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>RAKSHA</h1>
+    <div class="tag">Help, even when you can't ask for it.</div>
+  </header>
+
+  <nav id="tabs">
+    <button data-screen="home" class="active">Home</button>
+    <button data-screen="contacts">Contacts</button>
+    <button data-screen="journey">Journey</button>
+    <button data-screen="child">Child</button>
+    <button data-screen="fakecall">Fake Call</button>
+    <button data-screen="decoy">Decoy</button>
+    <button data-screen="help">Help</button>
+  </nav>
+
+  <main>
+    <!-- ============ HOME / SOS ============ -->
+    <section id="home" class="screen">
+      <div class="chip" id="chip">📍 Getting location…</div>
+
+      <div id="idle" class="screen">
+        <div class="circle sos" id="sosBtn">SOS</div>
+        <p class="hint">Tap SOS to send an alert.<br/>You'll get 5 seconds to cancel.</p>
+        <button class="btn ghost" id="shakeToggle" style="max-width:300px;">Enable shake-to-SOS: OFF</button>
+      </div>
+
+      <div id="countdown" class="screen hidden">
+        <div class="circle count" id="countNum">5</div>
+        <button class="btn primary" id="cancelBtn">I'm safe — Cancel</button>
+      </div>
+
+      <div id="sent" class="screen hidden">
+        <div class="circle wait" id="sentCircle">…</div>
+        <div id="waitMsg" class="hint"><b>Alert sent.</b><br/>Waiting for a guardian to respond…</div>
+        <div id="claimBanner" class="banner hidden"></div>
+        <div class="full" style="max-width:360px;">
+          <button class="btn green" id="waBtn">Also send on WhatsApp</button>
+          <button class="btn ghost" id="smsBtn">Also send by SMS</button>
+          <button class="btn primary" id="evidenceBtn">Capture evidence (photo)</button>
+        </div>
+        <div class="status" id="locShared"></div>
+        <div class="status" id="cloudStatus"></div>
+        <div class="status" id="evidenceStatus"></div>
+        <button class="btn ghost" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <!-- ============ CONTACTS ============ -->
+    <section id="contacts" class="screen hidden full">
+      <h2>Trusted contacts</h2>
+      <p class="small">These people are alerted when you press SOS. Saved on this device.</p>
+      <div id="contactList" class="full"></div>
+      <div class="card">
+        <label>Name</label>
+        <input type="text" id="cName" placeholder="e.g. Mummy" />
+        <label>Phone (with country code, e.g. 9198XXXXXXXX)</label>
+        <input type="tel" id="cPhone" placeholder="9198XXXXXXXX" />
+        <button class="btn primary" id="addContact">Add contact</button>
+      </div>
+    </section>
+
+    <!-- ============ JOURNEY MODE ============ -->
+    <section id="journey" class="screen hidden full">
+      <h2>Journey mode</h2>
+      <div id="journeyIdle" class="screen full">
+        <p class="small">Start a journey (e.g. a cab ride or the walk home). If you don't check in "reached safely" in time, Raksha automatically alerts your contacts with your last location.</p>
+        <label>Check in within</label>
+        <div class="row">
+          <button class="btn ghost jdur" data-m="15">15 min</button>
+          <button class="btn ghost jdur" data-m="30">30 min</button>
+          <button class="btn ghost jdur" data-m="60">60 min</button>
+        </div>
+        <p class="small" id="jdurSel">Selected: 30 min</p>
+        <button class="btn primary" id="startJourney">Start journey</button>
+      </div>
+      <div id="journeyActive" class="screen full hidden">
+        <div class="circle wait" id="journeyCountdown" style="font-size:40px; align-self:center;">--:--</div>
+        <p class="hint" id="journeyMsg"></p>
+        <button class="btn green" id="reachedBtn">I've reached safely</button>
+        <button class="btn ghost" id="cancelJourney">Cancel journey</button>
+      </div>
+    </section>
+
+    <!-- ============ CHILD SAFETY ============ -->
+    <section id="child" class="screen hidden full">
+      <h2>Child safety</h2>
+      <button class="btn danger" id="childSos">I need help</button>
+      <button class="btn green" id="childSafe">Tell my adult I'm safe</button>
+
+      <h2 style="margin-top:22px">Body-safety tips</h2>
+      <div class="card">Your body is yours. No one should touch you in a way that feels wrong.</div>
+      <div class="card">If a touch feels confusing or scary, it is not okay — even from someone you know.</div>
+      <div class="card">It's okay to say <b>NO</b> loudly and walk away.</div>
+      <div class="card">Always tell a trusted adult. It is never your fault.</div>
+
+      <h2 style="margin-top:22px">If a child goes missing (golden hour)</h2>
+      <p class="small">Save your child's details now. If they go missing, one tap alerts your contacts with the details and last location, and you can call Childline 1098.</p>
+      <div class="card">
+        <label>Child's name</label>
+        <input type="text" id="childName" />
+        <label>Age</label>
+        <input type="text" id="childAge" />
+        <label>Details (clothes, features)</label>
+        <input type="text" id="childDetails" />
+        <button class="btn primary" id="saveChild">Save details</button>
+      </div>
+      <button class="btn danger" id="reportMissing">Report missing now</button>
+      <a class="btn ghost" href="tel:1098" style="text-align:center;text-decoration:none;display:block;max-width:360px;">Call Childline 1098</a>
+    </section>
+
+    <!-- ============ FAKE CALL ============ -->
+    <section id="fakecall" class="screen hidden full">
+      <h2>Fake call</h2>
+      <p class="small">Make your phone "ring" with a call, so you have a reason to step away, look busy, or show someone is tracking you.</p>
+      <div class="card">
+        <label>Caller name</label>
+        <input type="text" id="fcName" value="Papa" />
+      </div>
+      <button class="btn primary" id="fcNow">Call now</button>
+      <button class="btn ghost" id="fc10">Call in 10 seconds</button>
+      <p class="small">Tip: "Call in 10 seconds" lets you put the phone away first, so the call looks real.</p>
+    </section>
+
+    <!-- ============ DECOY CALCULATOR ============ -->
+    <section id="decoy" class="screen hidden full">
+      <h2>Decoy calculator</h2>
+      <p class="small">Raksha can hide behind a normal-looking calculator. Open the calculator, type your secret code and press = to reveal Raksha. Anyone else just sees a calculator.</p>
+      <div class="card">
+        <label>Secret code — opens Raksha (digits)</label>
+        <input type="tel" id="decoyCode" value="7777" />
+        <label>Duress code — silently sends an SOS and stays a calculator (digits)</label>
+        <input type="tel" id="duressCode" value="9999" />
+        <button class="btn primary" id="saveDecoy">Save codes</button>
+      </div>
+      <a class="btn green" href="calculator.html" style="text-align:center;text-decoration:none;display:block;max-width:360px;">Open the decoy calculator</a>
+    </section>
+
+    <!-- ============ HELP / HELPLINES ============ -->
+    <section id="help" class="screen hidden full">
+      <h2>Helplines</h2>
+      <a class="btn danger" href="tel:112" style="text-align:center;text-decoration:none;display:block;">Call 112 — Emergency</a>
+      <a class="btn primary" href="tel:181" style="text-align:center;text-decoration:none;display:block;">Call 181 — Women's helpline</a>
+      <a class="btn primary" href="tel:1098" style="text-align:center;text-decoration:none;display:block;">Call 1098 — Child helpline</a>
+      <h2 style="margin-top:22px">Report cyber abuse</h2>
+      <p class="small">Deepfakes, blackmail, stalking, morphed photos, sextortion.</p>
+      <a class="btn danger" href="tel:1930" style="text-align:center;text-decoration:none;display:block;">Call 1930 — Cyber-crime</a>
+      <a class="btn ghost" href="https://cybercrime.gov.in" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:block;">Report at cybercrime.gov.in</a>
+    </section>
+  </main>
+
+  <!-- hidden camera elements used by evidence capture -->
+  <video id="evVideo" autoplay playsinline class="hidden"></video>
+  <canvas id="evCanvas" class="hidden"></canvas>
+
+  <!-- ============ FULL-SCREEN FAKE CALL OVERLAY ============ -->
+  <div id="callOverlay" class="hidden">
+    <div class="who" id="callWho">Papa</div>
+    <div class="sub" id="callSub">mobile — incoming call…</div>
+    <div class="timer hidden" id="callTimer">00:00</div>
+    <div class="callbtns" id="incomingBtns">
+      <button class="callbtn decline" id="declineBtn">✕</button>
+      <button class="callbtn accept" id="acceptBtn">✓</button>
+    </div>
+    <div class="callbtns hidden" id="ongoingBtns">
+      <button class="callbtn end" id="endBtn">✕</button>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

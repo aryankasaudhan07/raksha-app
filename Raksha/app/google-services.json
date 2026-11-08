@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "180502804817",
+    "project_id": "raksha-cb15f",
+    "storage_bucket": "raksha-cb15f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:180502804817:android:badca536a83c0d56633b70",
+        "android_client_info": {
+          "package_name": "com.attackonsyntax.raksha"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmBa60QGw2HO8-M75zKTd9O8xgkbui6Ww"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

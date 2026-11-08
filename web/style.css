@@ -1,0 +1,44 @@
+/* Minimal functional styling — the real UI template comes later. */
+:root{ --navy:#0B1F4D; --saffron:#D9661A; --green:#138808; --red:#D32F2F; --ice:#EAF0F6; --grey:#5A6472; }
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; min-height:100%; }
+body{ font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#fff; color:var(--navy);
+      padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
+header{ background:var(--navy); color:#fff; padding:14px 18px; }
+header h1{ margin:0; font-size:22px; letter-spacing:.5px; }
+header .tag{ color:#C9D6EC; font-size:12px; }
+nav#tabs{ display:flex; gap:4px; overflow-x:auto; background:var(--ice); padding:6px; position:sticky; top:0; z-index:5; }
+nav#tabs button{ flex:0 0 auto; border:0; background:transparent; color:var(--navy); font:inherit; font-size:14px;
+                 padding:8px 12px; border-radius:8px; cursor:pointer; }
+nav#tabs button.active{ background:var(--navy); color:#fff; font-weight:700; }
+main{ padding:18px; max-width:520px; margin:0 auto; }
+.screen{ display:flex; flex-direction:column; align-items:center; }
+.hidden{ display:none !important; }
+.chip{ background:var(--ice); border-radius:10px; padding:8px 14px; font-size:13px; margin-bottom:24px; }
+.circle{ width:220px; height:220px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; user-select:none; }
+.sos{ background:var(--red); font-size:56px; cursor:pointer; } .sos:active{ transform:scale(.97); }
+.count{ background:var(--saffron); font-size:88px; } .wait{ background:var(--saffron); font-size:88px; } .done{ background:var(--green); font-size:96px; }
+.hint{ color:var(--grey); font-size:15px; text-align:center; margin-top:22px; line-height:1.5; }
+.btn{ font:inherit; border:0; border-radius:12px; padding:14px; font-size:16px; font-weight:700; width:100%; max-width:360px; cursor:pointer; margin-top:12px; }
+.btn.primary{ background:var(--navy); color:#fff; } .btn.danger{ background:var(--red); color:#fff; }
+.btn.green{ background:var(--green); color:#fff; } .btn.ghost{ background:var(--ice); color:var(--navy); }
+.banner{ background:var(--green); color:#fff; border-radius:14px; padding:18px; text-align:center; font-size:19px; font-weight:800; max-width:360px; margin-top:22px; line-height:1.4; }
+.status{ font-size:13px; margin-top:10px; text-align:center; }
+.ok{ color:var(--green); font-weight:700; } .muted{ color:var(--grey); }
+.full{ width:100%; align-items:stretch; }
+.card{ width:100%; border:1px solid #E2E8F0; border-radius:12px; padding:14px; margin-bottom:10px; }
+.row{ display:flex; gap:8px; align-items:center; }
+input[type=text], input[type=tel]{ font:inherit; width:100%; padding:12px; border:1px solid #D8DEE8; border-radius:10px; }
+label{ font-size:13px; color:var(--grey); display:block; margin:6px 0 4px; }
+h2{ align-self:flex-start; font-size:18px; margin:0 0 12px; }
+.small{ font-size:12px; color:var(--grey); }
+
+/* full-screen fake call */
+#callOverlay{ position:fixed; inset:0; background:#141414; color:#fff; z-index:50;
+  display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:70px 24px 50px; }
+#callOverlay .who{ font-size:34px; font-weight:700; margin-top:30px; text-align:center; }
+#callOverlay .sub{ color:#bbb; margin-top:8px; }
+#callOverlay .timer{ color:#8fe39f; margin-top:14px; font-size:20px; }
+.callbtns{ display:flex; gap:70px; }
+.callbtn{ width:74px; height:74px; border-radius:50%; border:0; color:#fff; font-size:30px; cursor:pointer; }
+.accept{ background:#2ecc71; } .decline,.end{ background:#e74c3c; }
