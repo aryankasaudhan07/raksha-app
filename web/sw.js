@@ -1,7 +1,7 @@
 // Minimal service worker: caches the app shell so Raksha opens fast and
 // works offline, and makes the app installable. Live data (Firebase, map
 // tiles, CDNs) always goes to the network.
-const CACHE = 'raksha-v1';
+const CACHE = 'raksha-v2';
 const SHELL = [
   './', './index.html', './style.css', './app.js',
   './firebase-config.js', './calculator.html',
