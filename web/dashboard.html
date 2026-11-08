@@ -3,45 +3,102 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Raksha — Guardian Dashboard</title>
+<title>Raksha — Guardian Console</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-  :root{ --navy:#0B1F4D; --saffron:#D9661A; --green:#138808; --red:#D32F2F; --ice:#EAF0F6; --grey:#5A6472; }
+  :root{
+    --bg:#141416; --panel:#1E1F22; --panel2:#26272B; --border:#303136;
+    --text:#E7E8EA; --muted:#8A8D93; --orange:#FF6A3D; --amber:#F5A623; --green:#35C759; --red:#FF4D4D;
+  }
   *{ box-sizing:border-box; }
-  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--navy); background:#F4F7FC; }
-  header{ background:var(--navy); color:#fff; padding:14px 20px; display:flex; align-items:center; gap:12px; }
-  header h1{ font-size:18px; margin:0; } header .sub{ color:#C9D6EC; font-size:12px; }
-  .shield{ width:26px;height:26px;background:var(--saffron);border-radius:6px;display:inline-block; }
-  .wrap{ display:flex; height:calc(100vh - 54px); }
-  #map{ flex:1; }
-  .side{ width:380px; overflow-y:auto; padding:14px; background:#fff; border-left:1px solid #E2E8F0; }
-  .count{ font-size:13px; color:var(--grey); margin:0 0 10px; }
-  .card{ border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px; cursor:pointer; box-shadow:0 1px 3px rgba(11,31,77,.06); }
-  .card:hover{ border-color:#C9D6EC; }
-  .badge{ display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; font-weight:700; color:#fff; }
-  .OPEN{ background:var(--red); } .CLAIMED{ background:var(--saffron); } .RESOLVED{ background:var(--green); }
-  .time{ font-size:12px; color:var(--grey); float:right; }
-  .coords{ font-size:13px; margin:8px 0; color:var(--navy); }
-  .who{ font-size:12px; color:var(--grey); margin:4px 0; }
-  button{ font:inherit; border:0; border-radius:10px; padding:9px 12px; font-weight:700; cursor:pointer; }
-  .claim{ background:var(--green); color:#fff; width:100%; }
-  .resolve{ background:var(--ice); color:var(--navy); width:100%; margin-top:6px; }
-  .empty{ color:var(--grey); font-size:14px; text-align:center; margin-top:40px; }
-  .err{ background:#FDECEA; color:#B3261E; padding:10px; border-radius:8px; font-size:13px; margin-bottom:10px; }
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  .app{ display:flex; min-height:100vh; }
+
+  /* sidebar */
+  .side{ width:210px; flex:0 0 210px; background:#111113; border-right:1px solid var(--border); padding:18px 14px; display:flex; flex-direction:column; }
+  .brand{ display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+  .brand .dot{ width:26px; height:26px; border-radius:7px; background:linear-gradient(135deg,var(--orange),#C8431E); }
+  .brand b{ font-size:15px; letter-spacing:2px; } .brand span{ display:block; font-size:10px; color:var(--muted); letter-spacing:1px; }
+  .nav{ display:flex; flex-direction:column; gap:2px; margin-top:6px; }
+  .nav a{ color:var(--muted); text-decoration:none; font-size:13.5px; padding:9px 11px; border-radius:8px; }
+  .nav a.active{ background:var(--panel2); color:var(--text); }
+  .legend{ margin-top:auto; font-size:11px; color:var(--muted); }
+  .legend div{ display:flex; align-items:center; gap:7px; margin:6px 0; }
+  .sw{ width:9px; height:9px; border-radius:50%; }
+
+  /* main */
+  .main{ flex:1; padding:20px 22px; min-width:0; }
+  .top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .top h1{ font-size:19px; margin:0; font-weight:700; }
+  .live{ font-size:12px; color:var(--muted); display:flex; align-items:center; gap:7px; }
+  .live .pulse{ width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(53,199,89,.6); animation:pulse 1.6s infinite; }
+  @keyframes pulse{ 70%{ box-shadow:0 0 0 7px rgba(53,199,89,0); } 100%{ box-shadow:0 0 0 0 rgba(53,199,89,0); } }
+
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .stat{ background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
+  .stat .lbl{ font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+  .stat .num{ font-size:30px; font-weight:800; margin-top:6px; }
+  .stat.open .num{ color:var(--red); } .stat.claimed .num{ color:var(--amber); } .stat.resolved .num{ color:var(--green); }
+
+  .grid{ display:grid; grid-template-columns:1.4fr 1fr; gap:14px; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .card .hd{ padding:12px 16px; border-bottom:1px solid var(--border); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; }
+  #map{ height:560px; background:#0d0d0f; }
+  .list{ max-height:560px; overflow-y:auto; padding:10px; }
+  .empty{ color:var(--muted); font-size:13px; text-align:center; padding:40px 10px; }
+
+  .alert{ background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; cursor:pointer; }
+  .alert:hover{ border-color:#45464c; }
+  .alert .r1{ display:flex; align-items:center; justify-content:space-between; }
+  .aid{ font-size:12px; color:var(--muted); font-family:ui-monospace,Menlo,monospace; }
+  .badge{ font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; display:inline-flex; align-items:center; gap:6px; }
+  .badge .sw{ width:7px; height:7px; }
+  .b-OPEN{ background:rgba(255,77,77,.14); color:var(--red); } .b-CLAIMED{ background:rgba(245,166,35,.16); color:var(--amber); } .b-RESOLVED{ background:rgba(53,199,89,.16); color:var(--green); }
+  .coords{ font-size:13px; margin:9px 0 2px; } .meta{ font-size:12px; color:var(--muted); }
+  .alert img{ width:100%; border-radius:8px; margin-top:9px; }
+  button{ font:inherit; border:0; border-radius:9px; padding:9px 12px; font-weight:700; cursor:pointer; width:100%; margin-top:10px; }
+  .claim{ background:var(--orange); color:#1a1a1a; } .resolve{ background:var(--panel); color:var(--text); border:1px solid var(--border); }
+  .err{ background:rgba(255,77,77,.12); color:var(--red); padding:10px; border-radius:8px; font-size:13px; }
+  @media(max-width:820px){ .side{ display:none; } .stats{ grid-template-columns:repeat(2,1fr); } .grid{ grid-template-columns:1fr; } #map{ height:320px; } .list{ max-height:none; } }
 </style>
 </head>
 <body>
-<header>
-  <span class="shield"></span>
-  <div><h1>RAKSHA — Guardian Dashboard</h1><div class="sub">Live alerts · tap “I've got this” to respond</div></div>
-</header>
-<div class="wrap">
-  <div id="map"></div>
-  <div class="side">
-    <p class="count" id="count">Connecting…</p>
-    <div id="list"></div>
-  </div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="dot"></div><div><b>RAKSHA</b><span>GUARDIAN CONSOLE</span></div></div>
+    <nav class="nav">
+      <a class="active">◎ Live alerts</a>
+      <a>⬚ Threat map</a>
+      <a>✓ Resolved</a>
+      <a>⚙ Settings</a>
+    </nav>
+    <div class="legend">
+      <div><span class="sw" style="background:var(--red)"></span> Open — needs a responder</div>
+      <div><span class="sw" style="background:var(--amber)"></span> Claimed — someone responding</div>
+      <div><span class="sw" style="background:var(--green)"></span> Resolved</div>
+      <div style="margin-top:14px">Attack on Syntax · MSIT</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <h1>Live Alerts</h1>
+      <div class="live"><span class="pulse"></span> <span id="liveTxt">Connecting…</span></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="lbl">Total alerts</div><div class="num" id="sTotal">0</div></div>
+      <div class="stat open"><div class="lbl">Open</div><div class="num" id="sOpen">0</div></div>
+      <div class="stat claimed"><div class="lbl">Claimed</div><div class="num" id="sClaimed">0</div></div>
+      <div class="stat resolved"><div class="lbl">Resolved</div><div class="num" id="sResolved">0</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="hd"><span>Threat map</span><span id="mapHint">live</span></div><div id="map"></div></div>
+      <div class="card"><div class="hd"><span>Recent activity</span></div><div class="list" id="list"></div></div>
+    </div>
+  </main>
 </div>
 
 <script type="module">
@@ -49,90 +106,75 @@
   import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-  // ======================================================================
-  // PASTE YOUR FIREBASE WEB CONFIG HERE (from Firebase console → Project
-  // settings → Your apps → Web app). Replace the whole object below.
-  // ======================================================================
   const firebaseConfig = {
     apiKey: "AIzaSyB1Hwb5mxokygncbdn3e83wgC2kgT5uMv4",
     authDomain: "raksha-cb15f.firebaseapp.com",
     projectId: "raksha-cb15f",
     storageBucket: "raksha-cb15f.firebasestorage.app",
     messagingSenderId: "180502804817",
-    appId: "1:180502804817:web:c39a6e27d496533e633b70",
-    measurementId: "G-E8X3K1T7MC"
+    appId: "1:180502804817:web:c39a6e27d496533e633b70"
   };
-  // ======================================================================
-
   const app = initializeApp(firebaseConfig);
-  const db  = getFirestore(app);
+  const db = getFirestore(app);
 
-  // Map (free OpenStreetMap, no API key needed), centered on Delhi.
-  const map = L.map('map').setView([28.6139, 77.2090], 11);
-  // Esri World Street Map — free, no API key, reliable. Note the {z}/{y}/{x} order.
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+  const map = L.map('map', { zoomControl:true }).setView([28.6139, 77.2090], 11);
+  // Esri dark basemap to match the cyber-console look.
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
     { attribution:'Tiles © Esri', maxZoom:19 }).addTo(map);
-  const markers = {};   // alertId -> Leaflet marker
+  const layers = {};
 
-  const listEl = document.getElementById('list');
-  const countEl = document.getElementById('count');
+  const COL = { OPEN:'#FF4D4D', CLAIMED:'#F5A623', RESOLVED:'#35C759' };
+  const $ = (id) => document.getElementById(id);
+  const fmtTime = (ts) => { if(!ts) return '…'; const d = ts.toDate?ts.toDate():new Date(ts); return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); };
 
-  function fmtTime(ts){
-    if(!ts) return '…';
-    const d = ts.toDate ? ts.toDate() : new Date(ts);
-    return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  }
-
-  // Listen to ALL alerts, newest first, and re-render whenever anything changes.
-  const q = query(collection(db, 'alerts'), orderBy('createdAt', 'desc'));
+  const q = query(collection(db,'alerts'), orderBy('createdAt','desc'));
   onSnapshot(q, (snap) => {
-    listEl.innerHTML = '';
-    const open = snap.docs.filter(d => (d.data().status||'OPEN') !== 'RESOLVED').length;
-    countEl.textContent = `${snap.size} alert(s) · ${open} active`;
-    if (snap.empty) { listEl.innerHTML = '<p class="empty">No alerts yet. Press SOS in the app.</p>'; }
+    $('list').innerHTML = '';
+    let open=0, claimed=0, resolved=0;
+    $('sTotal').textContent = snap.size;
+    if (snap.empty) $('list').innerHTML = '<p class="empty">No alerts yet. Press SOS in the app.</p>';
 
-    snap.forEach((docSnap) => {
-      const a = docSnap.data();
-      const id = docSnap.id;
-      const status = a.status || 'OPEN';
-      const lat = a.lat, lon = a.lon;
+    snap.forEach((d) => {
+      const a = d.data(), id = d.id, status = a.status || 'OPEN';
+      const lat = a.lat, lon = a.lon, color = COL[status] || COL.OPEN;
+      if (status==='OPEN') open++; else if (status==='CLAIMED') claimed++; else if (status==='RESOLVED') resolved++;
 
-      // card
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <span class="badge ${status}">${status}</span>
-        <span class="time">${fmtTime(a.createdAt)}</span>
-        <div class="coords">📍 ${lat?.toFixed ? lat.toFixed(5) : lat}, ${lon?.toFixed ? lon.toFixed(5) : lon}</div>
-        ${a.note ? `<div class="who">${a.note}</div>` : ''}
-        ${a.claimedBy ? `<div class="who">Claimed by ${a.claimedBy}</div>` : ''}
-        ${a.evidencePhoto ? `<img src="${a.evidencePhoto}" style="width:100%;border-radius:8px;margin-top:8px;" />` : ''}
+      const el = document.createElement('div'); el.className = 'alert';
+      el.innerHTML = `
+        <div class="r1">
+          <span class="aid">ALERT-${id.slice(0,5).toUpperCase()}</span>
+          <span class="badge b-${status}"><span class="sw" style="background:${color}"></span>${status}</span>
+        </div>
+        <div class="coords">📍 ${lat?.toFixed?lat.toFixed(5):lat}, ${lon?.toFixed?lon.toFixed(5):lon}</div>
+        <div class="meta">${fmtTime(a.createdAt)} · ${(a.type||'sos').toUpperCase()}${a.source?' · '+a.source:''}</div>
+        ${a.note?`<div class="meta" style="margin-top:4px;color:#cdd0d5">${a.note}</div>`:''}
+        ${a.claimedBy?`<div class="meta" style="margin-top:4px">Claimed by ${a.claimedBy}</div>`:''}
+        ${a.evidencePhoto?`<img src="${a.evidencePhoto}" />`:''}
       `;
-      if (status === 'OPEN') {
-        const b = document.createElement('button'); b.className='claim'; b.textContent="I've got this";
-        b.onclick = (e)=>{ e.stopPropagation(); updateDoc(doc(db,'alerts',id),
-          { status:'CLAIMED', claimedBy:'Guardian (web)', claimedAt: serverTimestamp() }); };
-        card.appendChild(b);
-      } else if (status === 'CLAIMED') {
-        const b = document.createElement('button'); b.className='resolve'; b.textContent="Mark resolved";
-        b.onclick = (e)=>{ e.stopPropagation(); updateDoc(doc(db,'alerts',id),
-          { status:'RESOLVED', resolvedAt: serverTimestamp() }); };
-        card.appendChild(b);
+      if (status==='OPEN'){
+        const b=document.createElement('button'); b.className='claim'; b.textContent="I've got this";
+        b.onclick=(e)=>{ e.stopPropagation(); updateDoc(doc(db,'alerts',id),{status:'CLAIMED',claimedBy:'Guardian (web)',claimedAt:serverTimestamp()}); };
+        el.appendChild(b);
+      } else if (status==='CLAIMED'){
+        const b=document.createElement('button'); b.className='resolve'; b.textContent="Mark resolved";
+        b.onclick=(e)=>{ e.stopPropagation(); updateDoc(doc(db,'alerts',id),{status:'RESOLVED',resolvedAt:serverTimestamp()}); };
+        el.appendChild(b);
       }
-      if (lat!=null && lon!=null) card.onclick = ()=> map.setView([lat,lon], 15);
-      listEl.appendChild(card);
+      if (lat!=null && lon!=null) el.onclick = ()=> map.setView([lat,lon],15);
+      $('list').appendChild(el);
 
-      // marker
-      if (lat!=null && lon!=null) {
-        const color = status==='OPEN' ? '#D32F2F' : status==='CLAIMED' ? '#D9661A' : '#138808';
-        if (markers[id]) map.removeLayer(markers[id]);
-        markers[id] = L.circleMarker([lat,lon], { radius:10, color:'#fff', weight:2, fillColor:color, fillOpacity:1 })
+      // glowing map marker (threat-map style)
+      if (lat!=null && lon!=null){
+        if (layers[id]){ layers[id].forEach(l=>map.removeLayer(l)); }
+        const glow = L.circleMarker([lat,lon],{ radius:16, stroke:false, fillColor:color, fillOpacity:0.22 }).addTo(map);
+        const core = L.circleMarker([lat,lon],{ radius:6, color:'#fff', weight:1.5, fillColor:color, fillOpacity:1 })
           .addTo(map).bindPopup(`<b>${status}</b><br>${fmtTime(a.createdAt)}`);
+        layers[id] = [glow, core];
       }
     });
-  }, (err) => {
-    countEl.innerHTML = `<div class="err">Could not connect: ${err.message}</div>`;
-  });
+    $('sOpen').textContent=open; $('sClaimed').textContent=claimed; $('sResolved').textContent=resolved;
+    $('liveTxt').textContent = `${open} active · live`;
+  }, (err) => { $('liveTxt').textContent='error'; $('list').innerHTML = `<div class="err">Could not connect: ${err.message}</div>`; });
 </script>
 </body>
 </html>
