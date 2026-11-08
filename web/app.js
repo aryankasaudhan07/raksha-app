@@ -406,7 +406,7 @@ $('evidenceBtn').onclick = async () => {
   $('evidenceStatus').textContent = 'Opening camera…'; $('evidenceStatus').className = 'statusline';
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
   } catch (e){ $('evidenceStatus').textContent = 'Camera blocked: ' + e.message; return; }
   video.srcObject = stream;
   await new Promise(r => { video.onloadedmetadata = () => { video.play(); r(); }; });
